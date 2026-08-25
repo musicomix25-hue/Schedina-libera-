@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pronostici Serie A</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0A1F17">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Pronostici">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Work+Sans:wght@400;500;600&display=swap');
+
+  :root {
+    --bg: #0A1F17;
+    --card: #123324;
+    --card-hover: #16402C;
+    --gold: #D4A24C;
+    --azzurro: #3E7CB1;
+    --text: #EDEAE0;
+    --text-muted: #7FA08D;
+    --line: #1E4432;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    background-image:
+      repeating-linear-gradient(0deg, transparent, transparent 39px, rgba(255,255,255,0.02) 39px, rgba(255,255,255,0.02) 40px),
+      repeating-linear-gradient(90deg, transparent, transparent 39px, rgba(255,255,255,0.02) 39px, rgba(255,255,255,0.02) 40px);
+    color: var(--text);
+    font-family: 'Work Sans', sans-serif;
+    min-height: 100vh;
+    padding: 32px 16px 80px;
+  }
+
+  .wrap { max-width: 640px; margin: 0 auto; }
+  header { margin-bottom: 36px; }
+
+  .eyebrow {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 15px; font-weight: 600; letter-spacing: 3px;
+    color: var(--gold); text-transform: uppercase; margin-bottom: 8px;
+    display: flex; align-items: center; gap: 8px;
+  }
+
+  .status-dot {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: var(--text-muted);
+  }
+  .status-dot.live { background: #6FCF97; }
+  .status-dot.demo { background: var(--gold); }
+
+  h1 {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 44px; font-weight: 800; letter-spacing: 0.5px;
+    line-height: 1; text-transform: uppercase;
+  }
+  h1 span { color: var(--azzurro); }
+
+  .subtitle {
+    color: var(--text-muted); font-size: 14px; margin-top: 10px;
+    max-width: 46ch; line-height: 1.5;
+  }
+
+  .giornata { display: flex; align-items: center; gap: 10px; margin: 28px 0 16px; }
+  .giornata-line { flex: 1; height: 1px; background: var(--line); }
+  .giornata-label {
+    font-family: 'Barlow Condensed', sans-serif; font-size: 13px; font-weight: 600;
+    letter-spacing: 2px; text-transform: uppercase; color: var(--text-muted);
+  }
+
+  .match {
+    background: var(--card); border: 1px solid var(--line); border-radius: 3px;
+    padding: 18px 20px; margin-bottom: 12px; cursor: pointer;
+    transition: background 0.15s ease, border-color 0.15s ease;
+  }
+  .match:hover { background: var(--card-hover); border-color: var(--azzurro); }
+
+  .teams-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .team { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; }
+  .team.away { flex-direction: row-reverse; text-align: right; }
+
+  .crest {
+    width: 34px; height: 34px; border-radius: 50%; background: var(--bg);
+    border: 1px solid var(--line); display: flex; align-items: center; justify-content: center;
+    font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 13px;
+    color: var(--gold); flex-shrink: 0;
+  }
+
+  .team-name {
+    font-family: 'Barlow Condensed', sans-serif; font-size: 19px; font-weight: 600;
+    text-transform: uppercase; letter-spacing: 0.3px; white-space: nowrap;
+    overflow: hidden; text-overflow: ellipsis;
+  }
+
+  .score-box {
+    display: flex; align-items: baseline; gap: 8px;
+    font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 30px;
+    color: var(--gold); padding: 0 6px; flex-shrink: 0;
+  }
+  .score-box .dash { color: var(--text-muted); font-weight: 500; font-size: 18px; }
+
+  .meta-row {
+    display: flex; align-items: center; gap: 14px; margin-top: 14px;
+    padding-top: 14px; border-top: 1px solid var(--line);
+  }
+  .confidence { flex: 1; }
+  .confidence-label {
+    display: flex; justify-content: space-between; font-size: 11px; color: var(--text-muted);
+    letter-spacing: 0.5px; text-transform: uppercase; margin-bottom: 5px;
+  }
+  .confidence-track { height: 5px; background: var(--bg); border-radius: 3px; overflow: hidden; display: flex; }
+  .confidence-fill { height: 100%; background: linear-gradient(90deg, var(--azzurro), var(--gold)); }
+
+  .esito-tag {
+    font-family: 'Barlow Condensed', sans-serif; font-size: 13px; font-weight: 700;
+    letter-spacing: 1px; text-transform: uppercase; color: var(--bg); background: var(--gold);
+    padding: 4px 10px; border-radius: 2px; flex-shrink: 0;
+  }
+
+  .reason { font-size: 12.5px; color: var(--text-muted); margin-top: 10px; line-height: 1.5; display: none; }
+  .match.open .reason { display: block; }
+  .match.open .chevron { transform: rotate(180deg); }
+  .chevron { font-size: 11px; color: var(--text-muted); transition: transform 0.15s ease; flex-shrink: 0; }
+
+  .banner {
+    background: var(--card); border: 1px solid var(--line); border-left: 3px solid var(--gold);
+    border-radius: 3px; padding: 14px 16px; margin-bottom: 20px; font-size: 13px;
+    color: var(--text-muted); line-height: 1.5;
+  }
+  .banner b { color: var(--text); }
+  .banner code {
+    background: var(--bg); padding: 1px 5px; border-radius: 2px; color: var(--gold); font-size: 12px;
+  }
+
+  footer {
+    margin-top: 40px; padding-top: 20px; border-top: 1px solid var(--line);
+    font-size: 12px; color: var(--text-muted); line-height: 1.6;
+  }
+  footer b { color: var(--text); }
+
+  .install-bar {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    background: var(--card);
+    border: 1px solid var(--azzurro);
+    border-radius: 3px;
+    padding: 12px 16px;
+    margin-bottom: 20px;
+    font-size: 13px;
+  }
+  .install-bar.show { display: flex; }
+  .install-bar span { color: var(--text-muted); line-height: 1.4; }
+  .install-btn {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    color: var(--bg);
+    background: var(--azzurro);
+    border: none;
+    padding: 8px 16px;
+    border-radius: 2px;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow"><span class="status-dot" id="statusDot"></span><span id="statusLabel">Verifico la connessione ai dati…</span></div>
+    <h1>Pronostici <span>Serie A</span></h1>
+    <p class="subtitle" id="subtitle">Pronostici calcolati da classifica e statistiche squadra: forza attacco/difesa + fattore campo.</p>
+  </header>
+
+  <div class="install-bar" id="installBar">
+    <span>Installa l'app sulla schermata home per aprirla come una app vera.</span>
+    <button class="install-btn" id="installBtn">Installa</button>
+  </div>
+
+  <div id="banner"></div>
+
+  <div class="giornata">
+    <span class="giornata-label" id="giornataLabel">Prossime partite</span>
+    <div class="giornata-line"></div>
+  </div>
+
+  <div id="matches"></div>
+
+  <footer>
+    <b>Come funziona il pronostico:</b> per ogni squadra si calcola la forza offensiva (gol fatti / partite giocate) e difensiva (gol subiti / partite giocate) dalla classifica reale, con un bonus per chi gioca in casa. Il pronostico non è una previsione garantita, solo una stima statistica semplice.
+  </footer>
+</div>
+
+<script>
+  // ⚙️ CONFIGURA QUI: incolla l'indirizzo del tuo proxy Vercel dopo il deploy.
+  // Esempio: "https://tuoprogetto.vercel.app/api/serie-a"
+  const PROXY_URL = ""; // <-- lascialo vuoto per restare in modalità demo con dati di esempio
+
+  const HOME_ADV = 6;
+
+  // --- Dati di esempio (usati solo se il proxy non è configurato o non risponde) ---
+  const demoTeams = {
+    "Inter":     { attack: 88, defense: 84, homeForm: 0.85 },
+    "Juventus":  { attack: 80, defense: 82, homeForm: 0.70 },
+    "Milan":     { attack: 79, defense: 76, homeForm: 0.68 },
+    "Napoli":    { attack: 85, defense: 80, homeForm: 0.80 },
+    "Roma":      { attack: 74, defense: 75, homeForm: 0.62 },
+    "Atalanta":  { attack: 83, defense: 70, homeForm: 0.72 },
+    "Fiorentina":{ attack: 71, defense: 72, homeForm: 0.60 },
+    "Bologna":   { attack: 70, defense: 74, homeForm: 0.58 },
+  };
+  const demoFixtures = [
+    ["Inter", "Milan"], ["Napoli", "Juventus"], ["Atalanta", "Roma"], ["Fiorentina", "Bologna"],
+  ];
+
+  function initials(name) {
+    return name.split(" ").map(w => w[0]).join("").slice(0, 3).toUpperCase();
+  }
+
+  function predictFromStrength(homeName, awayName, hAttack, hDefense, hHomeForm, aAttack, aDefense, aHomeForm) {
+    const homeStrength = hAttack - aDefense + HOME_ADV + hHomeForm * 10;
+    const awayStrength = aAttack - hDefense + aHomeForm * 4;
+    const diff = homeStrength - awayStrength;
+
+    let homeGoals = Math.max(0, Math.min(4, Math.round((homeStrength - 60) / 12)));
+    let awayGoals = Math.max(0, Math.min(4, Math.round((awayStrength - 60) / 14)));
+
+    let esito, esitoLabel;
+    if (diff > 4) { esito = "1"; esitoLabel = homeName.toUpperCase(); }
+    else if (diff < -4) { esito = "2"; esitoLabel = awayName.toUpperCase(); }
+    else { esito = "X"; esitoLabel = "PAREGGIO"; }
+
+    const confidence = Math.min(95, Math.max(40, Math.round(50 + Math.abs(diff) * 2.2)));
+    const reason = `${homeName}: attacco ${hAttack.toFixed(1)}, fattore campo ${Math.round(hHomeForm * 100)}%. ${awayName}: difesa avversaria valutata ${aDefense.toFixed(1)}. Differenza di forza: ${diff.toFixed(1)} punti a favore di ${diff >= 0 ? homeName : awayName}.`;
+
+    return { homeGoals, awayGoals, esito, esitoLabel, confidence, reason };
+  }
+
+  function renderMatches(fixtures) {
+    const container = document.getElementById("matches");
+    container.innerHTML = "";
+    fixtures.forEach((p) => {
+      const el = document.createElement("div");
+      el.className = "match";
+      el.innerHTML = `
+        <div class="teams-row">
+          <div class="team home">
+            <div class="crest">${initials(p.home)}</div>
+            <div class="team-name">${p.home}</div>
+          </div>
+          <div class="score-box"><span>${p.homeGoals}</span><span class="dash">–</span><span>${p.awayGoals}</span></div>
+          <div class="team away">
+            <div class="crest">${initials(p.away)}</div>
+            <div class="team-name">${p.away}</div>
+          </div>
+        </div>
+        <div class="meta-row">
+          <span class="esito-tag">${p.esito} · ${p.esitoLabel}</span>
+          <div class="confidence">
+            <div class="confidence-label"><span>Affidabilità pronostico</span><span>${p.confidence}%</span></div>
+            <div class="confidence-track"><div class="confidence-fill" style="width:${p.confidence}%"></div></div>
+          </div>
+          <span class="chevron">▾</span>
+        </div>
+        <div class="reason">${p.reason}</div>
+      `;
+      el.addEventListener("click", () => el.classList.toggle("open"));
+      container.appendChild(el);
+    });
+  }
+
+  function setStatus(mode, text) {
+    document.getElementById("statusDot").className = "status-dot " + mode;
+    document.getElementById("statusLabel").textContent = text;
+  }
+
+  function runDemoMode(note) {
+    setStatus("demo", "Modalità demo · dati di esempio");
+    if (note) {
+      document.getElementById("banner").innerHTML = `<div class="banner">${note}</div>`;
+    }
+    const fixtures = demoFixtures.map(([home, away]) => {
+      const h = demoTeams[home], a = demoTeams[away];
+      const p = predictFromStrength(home, away, h.attack, h.defense, h.homeForm, a.attack, a.defense, a.homeForm);
+      return { home, away, ...p };
+    });
+    renderMatches(fixtures);
+  }
+
+  async function runLiveMode() {
+    setStatus("live", "Connesso · dati reali Football-Data.org");
+    document.getElementById("giornataLabel").textContent = "Prossime partite reali";
+    try {
+      const resp = await fetch(PROXY_URL);
+      if (!resp.ok) throw new Error("Risposta proxy non valida (" + resp.status + ")");
+      const data = await resp.json();
+      if (!data.matches || !data.matches.length) throw new Error("Nessuna partita ricevuta");
+
+      const fixtures = data.matches
+        .filter(m => m.homeStats && m.awayStats)
+        .map((m) => {
+          const hs = m.homeStats, as = m.awayStats;
+          const hAttack = (hs.golFatti / Math.max(1, hs.partiteGiocate)) * 20;
+          const hDefense = 100 - (hs.golSubiti / Math.max(1, hs.partiteGiocate)) * 20;
+          const aAttack = (as.golFatti / Math.max(1, as.partiteGiocate)) * 20;
+          const aDefense = 100 - (as.golSubiti / Math.max(1, as.partiteGiocate)) * 20;
+          const hHomeForm = Math.min(1, hs.punti / Math.max(1, hs.partiteGiocate) / 3);
+          const aHomeForm = Math.min(1, as.punti / Math.max(1, as.partiteGiocate) / 3);
+          const p = predictFromStrength(m.homeTeam, m.awayTeam, hAttack, hDefense, hHomeForm, aAttack, aDefense, aHomeForm);
+          return { home: m.homeTeam, away: m.awayTeam, ...p };
+        });
+
+      if (!fixtures.length) throw new Error("Statistiche squadra mancanti");
+      renderMatches(fixtures);
+    } catch (err) {
+      runDemoMode(`<b>Non sono riuscito a leggere i dati reali</b> (${err.message}). Mostro i dati di esempio finché il proxy non è raggiungibile.`);
+    }
+  }
+
+  if (PROXY_URL) {
+    runLiveMode();
+  } else {
+    runDemoMode(`<b>Modalità demo attiva.</b> Per vedere le partite reali, apri <code>index.html</code>, imposta <code>PROXY_URL</code> con l'indirizzo del tuo proxy Vercel e ricarica la pagina.`);
+  }
+
+  // --- PWA: registrazione service worker + prompt di installazione ---
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("sw.js").catch(() => {});
+    });
+  }
+
+  let deferredPrompt = null;
+  window.addEventListener("beforeinstallprompt", (e) => {
+    e.preventDefault();
+    deferredPrompt = e;
+    document.getElementById("installBar").classList.add("show");
+  });
+
+  document.getElementById("installBtn").addEventListener("click", async () => {
+    if (!deferredPrompt) return;
+    deferredPrompt.prompt();
+    await deferredPrompt.userChoice;
+    deferredPrompt = null;
+    document.getElementById("installBar").classList.remove("show");
+  });
+
+  window.addEventListener("appinstalled", () => {
+    document.getElementById("installBar").classList.remove("show");
+  });
+</script>
+</body>
+</html>
